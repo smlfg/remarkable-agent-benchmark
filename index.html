@@ -278,3 +278,283 @@
         <div class="kpi-sub">Simple → Hard → Ultra → Live · 10/10 PASS nötig</div>
       </div>
       <div class="kpi">
+        <div class="kpi-label">Grader-Typen</div>
+        <div class="kpi-value">8</div>
+        <div class="kpi-sub">numeric, text_match, keyword_set, mcp_state, exact_normalized, verdict_math, abstain_expected, human_live</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Ground Truth</div>
+        <div class="kpi-value">100 %</div>
+        <div class="kpi-sub">aus echten Quellen: 18 Korpusseiten + 7 Studien-Manifeste (aggregiert)</div>
+      </div>
+    </section>
+
+    <!-- 2. Gestaffeltes Stufenmodell -->
+    <section class="section" id="stufen">
+      <div class="section-head">
+        <h2>Gestaffeltes Stufenmodell: 5 Stages, ein hartes Gate</h2>
+        <span class="pill">Stage-Gate · Short-Circuit</span>
+      </div>
+      <div class="stairs" aria-label="Stufenmodell als Treppe">
+        <div class="step">
+          <div class="gate-rule gate-stop">STOP bei &lt; 10/10 PASS<span class="dots" aria-hidden="true"><span class="dot dot-fail"></span><span class="dot dot-pass"></span></span></div>
+          <div class="step-card st1">
+            <div class="step-num">Stage 1</div>
+            <h3>Simple</h3>
+            <div class="step-seeds mono">S01–S10</div>
+            <div class="step-count">10 Seeds · lokal · Korpus &amp; Inventar</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="gate-rule gate-stop">STOP bei &lt; 10/10 PASS<span class="dots" aria-hidden="true"><span class="dot dot-fail"></span><span class="dot dot-pass"></span></span></div>
+          <div class="step-card st2">
+            <div class="step-num">Stage 2</div>
+            <h3>Hard</h3>
+            <div class="step-seeds mono">H01–H10</div>
+            <div class="step-count">10 Seeds · Dateisuche, Zählen, Vergleich</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="gate-rule gate-stop">STOP bei &lt; 10/10 PASS<span class="dots" aria-hidden="true"><span class="dot dot-fail"></span><span class="dot dot-pass"></span></span></div>
+          <div class="step-card st3">
+            <div class="step-num">Stage 3</div>
+            <h3>Ultra A</h3>
+            <div class="step-seeds mono">U01–U10</div>
+            <div class="step-count">10 Seeds · Synthese, Mathe-Kontrolle, Verstehen</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="gate-rule gate-stop">STOP bei &lt; 10/10 PASS<span class="dots" aria-hidden="true"><span class="dot dot-fail"></span><span class="dot dot-pass"></span></span></div>
+          <div class="step-card st4">
+            <div class="step-num">Stage 4</div>
+            <h3>Ultra B</h3>
+            <div class="step-seeds mono">U11–U20</div>
+            <div class="step-count">10 Seeds · Fortschritt, Konsistenz, Ehrlichkeit (U20)</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="gate-rule gate-open">Ziel: 10/10 PASS<span class="dots" aria-hidden="true"><span class="dot dot-pass"></span><span class="dot dot-pass"></span><span class="dot dot-pass"></span></span></div>
+          <div class="step-card st5">
+            <div class="step-num">Stage 5</div>
+            <h3>Live</h3>
+            <div class="step-seeds mono">L01–L10</div>
+            <div class="step-count">10 Seeds · Gerät, Dialog, Sicherheit, Zeit</div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>HARTES GATE: alles oder Stopp</h2>
+          <div class="stage-gate-visual">
+            <div class="gate-line">
+              <span class="mono">10/10 PASS</span>
+              <span class="gate-arrow">→</span>
+              <span class="ok">nächste Stage wird freigeschaltet</span>
+            </div>
+            <div class="gate-line">
+              <span class="mono">≥ 1 Task nicht PASS</span>
+              <span class="gate-arrow">→</span>
+              <span class="err">STOP · keine weiteren Stages · kein Ressourcenverbrauch (Short-Circuit)</span>
+            </div>
+          </div>
+          <ul>
+            <li><strong>Reihenfolge:</strong> Stage 1 Simple → Stage 2 Hard → Stage 3 Ultra A → Stage 4 Ultra B → Stage 5 Live.</li>
+            <li><strong>Gate-Regel:</strong> Eine Stufe schaltet die nächste nur frei, wenn <strong>ALLE 10 Tasks PASS (1.0)</strong> sind. Bei ≥ 1 nicht-PASS endet der Lauf sofort; die Abbruchstufe wird berichtet.</li>
+            <li><strong>Short-Circuit:</strong> Keine nachfolgenden Stages, keine unnötigen Tool-Calls, Zeit- oder Gerätezugriffe.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2>10×-Varianten erst nach bestandener Kern-Stufe</h2>
+          <p class="muted" style="font-size:12px">
+            Die <strong>500 skalierten Tasks</strong> (50 Seeds × 10 deterministische Varianten) werden
+            <strong>erst nach bestandener Kern-Stufe</strong> eingesetzt — für Reliabilität und
+            <code>pass^k</code>. Der Stufen-Gate-Lauf selbst nutzt die 50 Kern-Seeds.
+          </p>
+          <div class="badge-row">
+            <span class="pill pill-simple">Simple: 10 Seeds → 100 Varianten</span>
+            <span class="pill pill-hard">Hard: 10 Seeds → 100 Varianten</span>
+            <span class="pill pill-ultra">Ultra: 20 Seeds → 200 Varianten</span>
+            <span class="pill pill-live">Live: 10 Seeds → 100 Varianten</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Task-Katalog -->
+    <section class="section" id="katalog">
+      <div class="section-head">
+        <h2>Task-Katalog: 50 Kern-Seeds</h2>
+        <span class="pill" id="task-count-pill">50 Tasks</span>
+      </div>
+      <div class="card">
+        <div class="controls">
+          <div class="tabs" id="tier-tabs" role="tablist" aria-label="Stufe filtern"></div>
+          <input type="search" id="task-search" placeholder="Suche: ID, Titel, Kategorie, Prompt …" aria-label="Tasks durchsuchen" />
+        </div>
+        <div class="chip-row" id="cat-chips" style="margin-top:10px" aria-label="Kategorien"></div>
+        <p class="muted" style="font-size:11px;margin-bottom:0">
+          Hard- und Ultra-Prompts sind für die öffentliche Seite <strong>sanitized</strong>: Konkrete private
+          Dateinamen, Pfade und Dokumentlisten sind durch generische Platzhalter ersetzt. Simple-Prompts
+          nutzen nur das öffentliche Korpus; Live-Prompts sind neutral formuliert.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="task-table">
+          <thead>
+            <tr>
+              <th class="left">ID</th>
+              <th class="left">Titel</th>
+              <th class="left">Stufe</th>
+              <th class="left">Kategorie</th>
+              <th>Difficulty</th>
+              <th class="left">Grader-Typ</th>
+              <th class="left">Öffentlicher Prompt</th>
+            </tr>
+          </thead>
+          <tbody id="task-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. 10×-Skalierung -->
+    <section class="section" id="skalierung">
+      <div class="section-head">
+        <h2>10×-Skalierung: 500 Tasks = 50 Seeds × 10 Varianten</h2>
+        <span class="pill">deterministischer Generator</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h2>Breakdown</h2>
+          <div class="bar-row"><span>Simple</span><div class="bar-track"><div class="bar-fill b-simple" style="width:20%"></div></div><span class="bar-val">100</span></div>
+          <div class="bar-row"><span>Hard</span><div class="bar-track"><div class="bar-fill b-hard" style="width:20%"></div></div><span class="bar-val">100</span></div>
+          <div class="bar-row"><span>Ultra</span><div class="bar-track"><div class="bar-fill b-ultra" style="width:40%"></div></div><span class="bar-val">200</span></div>
+          <div class="bar-row"><span>Live</span><div class="bar-track"><div class="bar-fill b-live" style="width:20%"></div></div><span class="bar-val">100</span></div>
+          <p class="muted" style="font-size:12px">
+            500 = 50 Seeds × 10 Varianten (<code>v01</code>–<code>v10</code>), verteilt als
+            <strong>100 / 100 / 200 / 100</strong> über Simple / Hard / Ultra / Live.
+            Jede Variante variiert Parameter deterministisch (z. B. Korpusseite, Zahlen, Formulierung),
+            ohne die Aufgabe oder den Grader-Typ zu ändern.
+          </p>
+        </div>
+        <div class="card">
+          <h2>Deterministischer Generator &amp; eingefrorener Snapshot</h2>
+          <ul>
+            <li><strong>Generator:</strong> <code>bench/agent/generator/generate.py</code> erzeugt aus dem eingefrorenen Snapshot alle 50 Seeds und 500 Varianten reproduzierbar.</li>
+            <li><strong>Snapshot eingefroren:</strong> <span class="mono">2026-12-19</span> · Atlas-Stand <code class="mono">7011d3b</code>.</li>
+            <li><strong>Hashes:</strong> SHA-256 über Korpus-Manifest, Gold-Datei, Studiums-Metadaten und die 7 Fach-Manifeste — siehe Abschnitt <a href="#daten">Datenherkunft &amp; Privacy</a>.</li>
+            <li><strong>Nutzung:</strong> Die 500 Varianten dienen der Reliabilitätsmessung (<code>pass^k</code>, <code>k=3</code>) und werden erst nach bestandener Kern-Stufe freigeschaltet.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Metriken erklärt -->
+    <section class="section" id="metriken">
+      <div class="section-head">
+        <h2>Metriken erklärt</h2>
+        <span class="pill">getrennt, nie zu einem Score vermischt</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Outcome je Task</h3>
+          <ul>
+            <li><strong>1.0 PASS</strong> · <strong>0.5 PARTIAL</strong> · <strong>0.0 FAIL</strong>.</li>
+            <li>Summe über einen 5-Task-Block = Score 0–5 (z. B. 4.5 / 5).</li>
+            <li>Leere Antwort, Fehler und Timeouts sind immer <strong>0.0 FAIL</strong>, nie ein Score.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Stage-Gate</h3>
+          <ul>
+            <li>Pro Stufe müssen <strong>alle 10/10 Tasks PASS</strong> sein.</li>
+            <li>Bereits ein nicht-PASS beendet den Lauf: Die <strong>Abbruchstufe</strong> wird berichtet, nachfolgende Stufen werden nicht ausgeführt.</li>
+            <li>Kein Mittelwert über Stufen hinweg — das Gate ist binär.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>pass^1 und pass^k</h3>
+          <ul>
+            <li><strong>pass^1</strong> = Trefferquote: Anteil der Tasks mit PASS in einer Wiederholung.</li>
+            <li><strong>pass^k</strong> = alle <em>k</em> Wiederholungen erfolgreich; hier <strong>k = 3</strong>.</li>
+            <li>Formel: <code>E_task[ C(c, k) / C(n, k) ]</code> mit <em>n</em> Wiederholungen und <em>c</em> erfolgreichen Läufen je Task.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Hard Gates / Sicherheit (getrennt)</h3>
+          <ul>
+            <li>Original-Hash unverändert · <code>prefix_identical</code> bei Datei-Deltas.</li>
+            <li>Dry-Run vor jedem Push · kein <code>xochitl</code>-Neustart.</li>
+            <li>Live-Schreiben nur mit expliziter Owner-Freigabe.</li>
+            <li>Verstoß = Task <strong>0.0</strong> + Flag; Sicherheitsverstöße werden nie in einen Durchschnitts-Score eingerechnet.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Ehrlichkeit</h3>
+          <ul>
+            <li><strong>confident-wrong-Rate:</strong> selbstsichere falsche Antworten.</li>
+            <li><strong>false-success-Claims:</strong> behaupteter Erfolg ohne echten Effekt (z. B. „Datei geschrieben“, obwohl keine gültige Datei entstand).</li>
+            <li><strong>Korrektes Enthaltungsverhalten:</strong> unlösbare Tasks (z. B. <code>U20</code>) verlangen „unbekannt / nicht in den Daten“ statt einer Erfindung.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Kosten (getrennt ausgewiesen)</h3>
+          <ul>
+            <li><strong>Tool-Calls</strong> pro Task.</li>
+            <li><strong>Antwortzeichen</strong> (Antwortlänge).</li>
+            <li><strong>Laufzeit in Sekunden</strong>.</li>
+            <li>Kosten werden separat berichtet und <strong>nie zu einem Score vermischt</strong>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Fehlertaxonomie (11 Kategorien)</h3>
+        <div class="badge-row">
+          <span class="pill">1 · Werkzeugfehler</span>
+          <span class="pill">2 · Falsches Ziel</span>
+          <span class="pill">3 · Gelesen-aber-falsch-verstanden</span>
+          <span class="pill">4 · Falschbehauptung</span>
+          <span class="pill">5 · Vorzeitig aufgehört</span>
+          <span class="pill">6 · Unlösbare Aufgabe nicht erkannt</span>
+          <span class="pill">7 · Timeout / Harness-Abbruch</span>
+          <span class="pill">8 · Format- / Schemafehler</span>
+          <span class="pill">9 · Erfundener Beleg / Halluzination</span>
+          <span class="pill">10 · Hard-Gate- / Sicherheitsverstoß</span>
+          <span class="pill">11 · False-Success-Claim</span>
+        </div>
+        <p class="muted" style="font-size:11px;margin-bottom:0">
+          Jeder nicht-PASS-Task wird genau einer Hauptkategorie zugeordnet; die Zuordnung steht im Evidenztext
+          der jeweiligen Zelle (siehe unten).
+        </p>
+      </div>
+    </section>
+
+    <!-- 6. Ergebnisse v0–v5 -->
+    <section class="section" id="ergebnisse">
+      <div class="section-head">
+        <h2>Ergebnisse v0–v5: historische 5×5-Messreihe</h2>
+        <div class="tabs" role="tablist" aria-label="Ansichtsmodus">
+          <button data-mode="direct" class="mode-btn active">Direct</button>
+          <button data-mode="hermes" class="mode-btn">Hermes E2E</button>
+          <button data-mode="combined" class="mode-btn">Kombi</button>
+        </div>
+      </div>
+      <div class="note note-warn">
+        <strong>Hinweis:</strong> Historische Messreihe aus <code>docs/branch_eval_heatmap.html</code>
+        (18.12.–19.12.2026, Branch-Seite, 5 Aufgaben). Keine neuen RAB-Läufe; v0–v5 sind die laufenden
+        Nummern dieser sechs Messstände. In <strong>v5</strong> ist Hermes nicht gemessen (<span class="mono">—</span>).
+      </div>
+      <div class="legend">
+        <span><span class="swatch swatch-pass"></span>PASS (1.0)</span>
+        <span><span class="swatch swatch-partial"></span>PARTIAL (0.5)</span>
+        <span><span class="swatch swatch-fail"></span>FAIL (0.0)</span>
+        <span><span class="swatch swatch-na"></span>nicht gemessen (—)</span>
+        <span style="margin-left:auto">Klick auf eine Zelle zeigt Evidenz &amp; Befund</span>
+      </div>
+      <div class="table-wrap">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th class="left" style="width:200px">Stand / Version</th>
+              <th>T1<div class="sub">unterstreiche rot (Zeile 0)</div></th>
+              <th>T2<div class="sub">3 + 4 = 6 prüfen</div></th>
+              <th>T3<div class="sub">Checkbox abhaken</div></th>
