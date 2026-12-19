@@ -3,10 +3,11 @@
 - **Website-URL (GitHub Pages):** https://smlfg.github.io/remarkable-agent-benchmark/
 - **Repo (öffentlich):** https://github.com/smlfg/remarkable-agent-benchmark
 - **Branch / Pfad:** `main` / `/`
-- **Verifiziert (UTC):** 2026-12-19T17:32:03Z
+- **Verifiziert (UTC):** 2026-12-19T17:42:40Z
 - **HTTP-Status:** 200
-- **Titel-Check:** Seite enthält „Remarkable Agent Benchmark (RAB)“
-- **Site-Commit bei Verifikation:** `275b84587f9098a3c66c6c058813cc1d2c2e5d99`
-- **Dateien im Repo:** `index.html` (selbstständig, Daten eingebettet), `README.md`, `.nojekyll`, `DEPLOY.md`
-- **Privacy-Grep:** sauber (keine absoluten Benutzerpfade, kein Benutzername, keine privaten Dateinamen aus den Study-Manifesten; nur Platzhalter `Datei XY.rmdoc`)
-- **Externe Ressourcen:** keine (keine unsicheren HTTP-Ressourcen, nur die beiden HTTPS-GitHub-Links)
+- **Titel-Check:** Seite enthält „Remarkable Agent Benchmark“
+- **Site-Commit bei Verifikation:** `448c3701991f2026a350dfb24dab31f7ea54b16b`
+- **Seitengröße:** 23080 Bytes (minimale Matrix-Seite: v0–v5-Heatmap, ein eingebettetes `<script>`)
+- **Dateien im Repo:** `index.html` (selbstständig, nur Heatmap-Daten eingebettet), `README.md`, `.nojekyll`, `DEPLOY.md`
+- **Privacy-Grep:** sauber (keine absoluten Benutzerpfade, kein Benutzername, keine privaten Dateinamen, keine Task-Prompts eingebettet)
+- **Externe Ressourcen:** keine
