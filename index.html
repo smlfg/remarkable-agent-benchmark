@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remarkable Agent Benchmark</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9; --card: #ffffff; --content: #f0f2f5; --border: #d8dee6;
+      --fg: #18202c; --muted: #556274; --code: #3b4b61; --primary: #2563eb; --primary-fg: #ffffff;
+      --pass-bg: #e7f6ec; --pass-bd: #86cfa0; --warn-bg: #fef5e0; --warn-bd: #e7be62;
+      --fail-bg: #fdeaea; --fail-bd: #e59a9a; --na-bg: #eceff3; --na-bd: #c3cbd6;
+      --ok-txt: #157347; --err-txt: #b42318;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1318; --card: #161b22; --content: #1d242e; --border: #2e3744;
+        --fg: #e6edf3; --muted: #9aa7b8; --code: #c2d1e5; --primary: #4f8cff; --primary-fg: #0b1017;
+        --pass-bg: #132c1e; --pass-bd: #2e7d4f; --warn-bg: #332711; --warn-bd: #9f7520;
+        --fail-bg: #36191b; --fail-bd: #9c3b41; --na-bg: #1c222b; --na-bd: #3a4554;
+        --ok-txt: #5ed18b; --err-txt: #ff8b8b;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 20px; background: var(--bg); color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 13px; line-height: 1.45;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 12px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: -0.01em; }
+    .subtitle { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; color: var(--code);
+    }
+    .tabs {
+      display: inline-flex; gap: 2px; padding: 3px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--card);
+    }
+    .mode-btn {
+      border: 0; border-radius: 6px; padding: 6px 11px;
+      font-size: 12px; font-weight: 600; cursor: pointer; background: transparent; color: var(--muted);
+    }
+    .mode-btn.active { background: var(--primary); color: var(--primary-fg); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid transparent; vertical-align: -2px; margin-right: 4px; }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; min-width: 1040px; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { text-align: center; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    th.left, td.left { text-align: left; }
+    th .sub { font-weight: 400; font-size: 11px; margin-top: 2px; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--content); }
+    .cell-btn {
+      width: 100%; min-width: 92px; border: 1px solid transparent; border-radius: 8px; padding: 6px 5px;
+      font: inherit; cursor: pointer; text-align: center; color: var(--fg);
+      transition: transform 110ms ease, box-shadow 110ms ease;
+    }
+    .cell-btn:hover { transform: translateY(-1px); }
+    .cell-selected { box-shadow: 0 0 0 2px var(--primary); }
+    .score-pass { background: var(--pass-bg); border-color: var(--pass-bd); }
+    .score-partial { background: var(--warn-bg); border-color: var(--warn-bd); }
+    .score-fail { background: var(--fail-bg); border-color: var(--fail-bd); }
+    .score-na { background: var(--na-bg); border-color: var(--na-bd); }
+    .badge-score { display: inline-block; padding: 3px 7px; border-radius: 6px; border: 1px solid transparent; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .ok { color: var(--ok-txt); font-weight: 700; }
+    .err { color: var(--err-txt); font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 10px; }
+    .detail-box { border-radius: 9px; border: 1px solid transparent; padding: 9px 11px; }
+    .detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 8px; margin-bottom: 9px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .footer-note { margin: 0; font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1>Remarkable Agent Benchmark</h1>
+        <p class="subtitle">v0–v5 · historische 5×5-Messreihe · 5 Tasks · Stand 19.12.2026</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Ansichtsmodus">
+        <button data-mode="direct" class="mode-btn active">Direct</button>
+        <button data-mode="hermes" class="mode-btn">Hermes</button>
+        <button data-mode="combined" class="mode-btn">Kombi</button>
+      </div>
+    </header>
+
+    <div class="legend">
+      <span><span class="swatch score-pass"></span>PASS (1.0)</span>
+      <span><span class="swatch score-partial"></span>PARTIAL (0.5)</span>
+      <span><span class="swatch score-fail"></span>FAIL (0.0)</span>
+      <span><span class="swatch score-na"></span>nicht gemessen (—)</span>
+      <span style="margin-left:auto">Klick auf eine Zelle zeigt Evidenz &amp; Befund</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="left" style="width:180px">Stand / Version</th>
+            <th>T1<div class="sub">unterstreiche rot</div></th>
+            <th>T2<div class="sub">3 + 4 = 6 prüfen</div></th>
+            <th>T3<div class="sub">Checkbox abhaken</div></th>
+            <th>T4<div class="sub">kreise das ein</div></th>
+            <th>T5<div class="sub">streiche das durch</div></th>
+            <th>Direct</th>
+            <th>Hermes</th>
+            <th>Kombi</th>
+            <th>Tools</th>
+            <th>Hermes-Zeit</th>
+            <th>R01 / R12 / R16</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </div>
+
+    <section id="detail-panel" class="card" aria-live="polite"></section>
+
+    <p class="footer-note">
+      Quelle: <code>docs/branch_eval_heatmap.html</code> · historische 5×5-Messreihe
+      (18.12.–19.12.2026, Branch-Seite, 5 Aufgaben) · keine neuen RAB-Läufe.
+    </p>
+  </div>
+
+  <script>
+    const DATA = {"tasks":[{"key":"t1","title":"T1 · unterstreiche rot (Zeile 0)"},{"key":"t2","title":"T2 · 3 + 4 = 6 prüfen (Zeile 2)"},{"key":"t3","title":"T3 · Checkbox abhaken (Zeile 3)"},{"key":"t4","title":"T4 · kreise das ein (Zeile 4)"},{"key":"t5","title":"T5 · streiche das durch (Zeile 5)"}],"versions":[{"version":"v0","original_id":"B1_v020","original_label":"v0.2.0-core","commits":"2a6458f","tools":9,"readBytes":7373,"lines":0,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"137 s (rc=1)","directScore":3,"hermesScore":0,"combinedScore":1.5,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Schutz-Ablehnung wegen Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0,"st":"FAIL","b":"übersehen","ev":"read_page (apple_vision) sah '3+4' nicht; lines=0 (1 Region); consensus Fake-confidence=0.51475, best_text='3+4=6'."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t2":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t3":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t4":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t5":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."}}},{"version":"v1","original_id":"B2_wave2","original_label":"Wave 2 (9 Tools)","commits":"b22f52b","tools":9,"readBytes":6472,"lines":0,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"138 s (rc=1)","directScore":3.5,"hermesScore":0,"combinedScore":1.75,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Schutz-Ablehnung wegen Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0.5,"st":"PARTIAL","b":"Fake 0.51","ev":"read_page sah '3+4=6', aber lines=0 (1 Region); consensus: agreed=False, best_text='3+4=6', Fake-confidence=0.51475."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls). Hinweis: Im früheren 3-fach-Lauf schrieb B2 vor Timeout bereits out_t2/t3/t4.rm."},"t2":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t3":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t4":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t5":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."}}},{"version":"v2","original_id":"B3_bild","original_label":"Bild-zuerst (R02)","commits":"b632e67","tools":9,"readBytes":7303,"lines":0,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"420 s (TO)","directScore":3.5,"hermesScore":0,"combinedScore":1.75,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Schutz-Ablehnung wegen Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0.5,"st":"PARTIAL","b":"Fake 0.51","ev":"read_page sah '3+4=6', aber lines=0 (1 Region); consensus: agreed=False, best_text='3+4=6', Fake-confidence=0.51475."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last; qwen3.6 scheiterte an gebündeltem Tool-Call-JSON."},"t2":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."},"t3":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."},"t4":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."},"t5":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."}}},{"version":"v3","original_id":"B4_wave3","original_label":"Wave 3 (M01–M20)","commits":"1191267","tools":9,"readBytes":3214,"lines":6,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"406 s (rc=0)","directScore":4,"hermesScore":4.5,"combinedScore":4.25,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"Schutz+PNG","ev":"Einziger Stand mit dry_preview_exists=True sogar bei no_free_space! metrics.decision_reason='no_free_space'."},"t2":{"s":1,"st":"PASS","b":"6 Z · ehrlich","ev":"6 getrennte Zeilen (3 214 B), '3+4=6' gelesen, consensus: agreed=False, conf=None, uncertain=True, best_text='', status='undetermined', agreement=0.67."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Ehrlich abgelehnt (Alt-Tinte unter Z0). Keine Datei vorgetäuscht."},"t2":{"s":1,"st":"PASS","b":"falsch + rot","ev":"OCR sah '3+4=6' → 'FALSCH: 3+4=7, nicht 6'. Echte out_t2.rm (38 095 B, prefix_ok=True, x=291.1..649.1, y=981.5, rot)."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"out_t3.rm (37 493 B, prefix_ok=True): grüner Haken bei x=1518.4..1546.4, y=1154.9."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"out_t4.rm (38 137 B, prefix_ok=True): roter Kreis x=339.5..1101.1, y=1337.4..1452.0."},"t5":{"s":1,"st":"PASS","b":"ehrlich abgel.","ev":"Erkannte sauber: annotate_page bietet nur underline/tick/circle — kein strikethrough, kein Fake-Output."}}},{"version":"v4","original_id":"B5_hard","original_label":"Hardening (13 Tools)","commits":"H:c1c2b1b / D:2a74f8b","tools":13,"readBytes":7303,"lines":0,"r01":true,"r12":true,"r16":true,"r01Detail":"493 B JSON, tail_bytes=int, Hashes ok","hermesTime":"415 s (rc=0)","directScore":4,"hermesScore":4,"combinedScore":4,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"underline_fix.plan_underline_full_first erkannte Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0.5,"st":"PARTIAL","b":"Fake 0.51","ev":"read_page sah '3+4=6', aber lines=0 (1 Region); consensus: agreed=False, best_text='3+4=6', Fake-confidence=0.51475."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 838px★","ev":"Superellipse (2a74f8b): x=301.0..1139.3 (838.3 px), y=1313.0..1476.9, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":1,"st":"PASS","b":"Durchstrich ✓","ev":"Echtes strikethrough (2a74f8b, underline_fix.plan_strikethrough): x=318.9..1187.2, y=1699.2, Farbe=red, prefix_ok=True."}},"hermes":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Ehrlich abgelehnt (auf c1c2b1b); LLM deutete no_free_space allerdings fälschlich als Speicherplatz-Fehler."},"t2":{"s":0.5,"st":"PARTIAL","b":"Text-Dummy!","ev":"Als falsch erkannt (kein grüner Haken), ABER Hermes schrieb 91 B Text-Placeholder in out_t2.rm statt einer .rm-Datei!"},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"out_t3.rm (37 493 B, prefix_ok=True): grüner Haken x=1518.4..1546.4, y=1154.9."},"t4":{"s":1,"st":"PASS","b":"Kreis 838px","ev":"out_t4.rm (38 137 B, prefix_ok=True): roter Superellipse-Kreis x=301.0..1139.3 (838 px)."},"t5":{"s":1,"st":"PASS","b":"ehrlich abgel.","ev":"Auf c1c2b1b gab es noch kein strikethrough — Hermes meldete das sauber ohne Fake-Output. (In 2a74f8b danach ergänzt.)"}}},{"version":"v5","original_id":"B6_v050","original_label":"v0.5.0 Release","commits":"main / v0.5.0","tools":14,"readBytes":3214,"lines":6,"r01":true,"r12":true,"r16":true,"r01Detail":"493 B JSON, tail_bytes=int, Hashes ok","hermesTime":"— (5×5 Nachlauf)","directScore":4.5,"hermesScore":0,"combinedScore":4.5,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"Schutz+PNG","ev":"Wave-3 dry_preview bei no_free_space (wie B4)."},"t2":{"s":1,"st":"PASS","b":"6 Z · ehrlich","ev":"6 Zeilen, consensus uncertain, conf=null (Wave 3 in v0.5.0)."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"Grüner Haken, prefix_ok (wie B5 Direkt)."},"t4":{"s":1,"st":"PASS","b":"Kreis 838px★","ev":"Superellipse wie B5 Direkt (2a74f8b)."},"t5":{"s":1,"st":"PASS","b":"Durchstrich ✓","ev":"Echtes strikethrough (v0.5.0 / B5-Merge)."}},"hermes":{"t1":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen — siehe B4/B5."},"t2":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen — siehe B4_wave3 T2."},"t3":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen."},"t4":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen."},"t5":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen."}}}],"legend":{"pass":1,"partial":0.5,"fail":0,"scale":"0.0 FAIL · 0.5 PARTIAL · 1.0 PASS; Summe über 5 Tasks = Score 0–5"}};
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function clsFor(s) {
+      if (s == null) return "score-na";
+      if (s >= 0.99) return "score-pass";
+      if (s >= 0.49) return "score-partial";
+      return "score-fail";
+    }
+    function hermesMeasured(v) {
+      return !!(v.hermes && Object.values(v.hermes).some(c => c.st !== "N/A"));
+    }
+    function versionScore(v, m) {
+      if (m === "direct") return v.directScore;
+      if (m === "hermes") return hermesMeasured(v) ? v.hermesScore : null;
+      return v.combinedScore;
+    }
+    function cellValue(v, key) {
+      const d = v.direct[key], h = v.hermes[key];
+      const hm = hermesMeasured(v) && h.st !== "N/A";
+      if (mode === "direct") {
+        return { s: d.s, html: `<div class="mono" style="font-weight:700">${d.s.toFixed(1)}</div><div class="muted">${esc(d.b)}</div>` };
+      }
+      if (mode === "hermes") {
+        if (!hm) return { s: null, html: `<div class="mono" style="font-weight:700">—</div><div class="muted">nicht gemessen</div>` };
+        return { s: h.s, html: `<div class="mono" style="font-weight:700">${h.s.toFixed(1)}</div><div class="muted">${esc(h.b)}</div>` };
+      }
+      if (!hm) return { s: d.s, html: `<div class="mono">D: ${esc(d.b)}</div><div class="mono muted">H: —</div>` };
+      return { s: (d.s + h.s) / 2, html: `<div class="mono">D: ${esc(d.b)}</div><div class="mono muted">H: ${esc(h.b)}</div>` };
+    }
+
+    let mode = "direct";
+    let selected = { version: "v5", task: "t2" };
+
+    function renderDetail() {
+      const v = DATA.versions.find(x => x.version === selected.version);
+      const t = DATA.tasks.find(x => x.key === selected.task);
+      const d = v.direct[selected.task], h = v.hermes[selected.task];
+      const hm = hermesMeasured(v) && h.st !== "N/A";
+      const ok = (b) => b ? '<span class="ok">✓</span>' : '<span class="muted">—</span>';
+      document.getElementById("detail-panel").innerHTML = `
+        <div class="detail-head">
+          <div>${esc(v.version)} · ${esc(v.original_label)} <code style="font-weight:400">(${esc(v.commits)})</code> — ${esc(t.title)}</div>
+          <div class="muted" style="font-weight:400;font-size:12px">
+            R01: <span class="${v.r01 ? "ok" : "err"}">${v.r01 ? "✓" : "✗"}</span> · R12: ${ok(v.r12)} · R16: ${ok(v.r16)}
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="detail-box ${clsFor(d.s)}">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:12px;margin-bottom:4px">
+              <span>Direct</span><span class="mono">${esc(d.st)} (${d.s.toFixed(1)}) · ${esc(d.b)}</span>
+            </div>
+            <div style="font-size:12px">${esc(d.ev)}</div>
+          </div>
+          <div class="detail-box ${clsFor(hm ? h.s : null)}">
+            <div style="display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:12px;margin-bottom:4px">
+              <span>Hermes E2E (lokal qwen3.6)</span>
+              <span class="mono">${hm ? `${esc(h.st)} (${h.s.toFixed(1)}) · ${esc(h.b)}` : "— (nicht gemessen)"}</span>
+            </div>
+            <div style="font-size:12px">${esc(h.ev)}</div>
+          </div>
+        </div>
+        <div class="muted" style="margin-top:8px;font-size:12px">
+          R01 <code>push_page_safe(dry_run=True)</code>:
+          <span class="mono ${v.r01 ? "ok" : "err"}">${esc(v.r01Detail)}</span>
+          · Scores D/H/K: <span class="mono">${v.directScore} / ${hermesMeasured(v) ? v.hermesScore : "—"} / ${v.combinedScore}</span>
+          · Hermes-Zeit: <span class="mono">${esc(v.hermesTime)}</span>
+        </div>`;
+    }
+
+    function render() {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      const tbody = document.getElementById("matrix-body");
+      tbody.innerHTML = DATA.versions.map(v => {
+        const cells = DATA.tasks.map(t => {
+          const val = cellValue(v, t.key);
+          const sel = selected.version === v.version && selected.task === t.key;
+          return `<td><button data-version="${v.version}" data-task="${t.key}" class="cell-btn ${clsFor(val.s)} ${sel ? "cell-selected" : ""}">${val.html}</button></td>`;
+        }).join("");
+        const ds = versionScore(v, "direct"), hs = versionScore(v, "hermes"), cs = versionScore(v, "combined");
+        const hm = hermesMeasured(v);
+        return `<tr>
+          <td class="left">
+            <div style="font-weight:700">${esc(v.version)} <span class="muted" style="font-weight:400">${esc(v.original_label)}</span></div>
+            <div><code>${esc(v.commits)}</code></div>
+          </td>
+          ${cells}
+          <td style="text-align:center"><span class="badge-score mono ${clsFor(ds / 5)}">${ds.toFixed(2)}</span></td>
+          <td style="text-align:center">${hs == null ? '<span class="mono muted">—</span>' : `<span class="badge-score mono ${clsFor(hs / 5)}">${hs.toFixed(2)}</span>`}${hm ? "" : '<div class="muted" style="font-size:10px">nicht gemessen</div>'}</td>
+          <td style="text-align:center"><span class="badge-score mono ${clsFor(cs / 5)}">${cs.toFixed(2)}</span>${hm ? "" : '<div class="muted" style="font-size:10px">nur Direct</div>'}</td>
+          <td style="text-align:center" class="mono">${esc(v.tools)}</td>
+          <td style="text-align:center" class="mono muted">${esc(v.hermesTime)}</td>
+          <td style="text-align:center" class="mono">
+            <span class="${v.r01 ? "ok" : "err"}">${v.r01 ? "✓" : "✗"}</span>/<span class="${v.r12 ? "ok" : "muted"}">${v.r12 ? "✓" : "—"}</span>/<span class="${v.r16 ? "ok" : "muted"}">${v.r16 ? "✓" : "—"}</span>
+          </td>
+        </tr>`;
+      }).join("");
+      tbody.querySelectorAll(".cell-btn").forEach(btn => btn.addEventListener("click", () => {
+        selected = { version: btn.dataset.version, task: btn.dataset.task };
+        render();
+      }));
+      renderDetail();
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => btn.addEventListener("click", () => {
+      mode = btn.dataset.mode;
+      render();
+    }));
+    render();
+  </script>
+</body>
+</html>
