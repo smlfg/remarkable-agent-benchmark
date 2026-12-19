@@ -134,6 +134,11 @@
       RUNS.filter(r => r.version === v).forEach(r => seen.add(r.model));
       return [...seen];
     }
+    function allModels() {
+      const seen = new Set();
+      RUNS.forEach(r => seen.add(r.model));
+      return [...seen];
+    }
     function currentRun() {
       return RUNS.find(r => r.version === sel.version && r.model === sel.model);
     }
@@ -160,10 +165,20 @@
       $("version-select").value = sel.version;
     }
     function fillModels() {
-      const ms = modelsFor(sel.version);
-      $("model-select").innerHTML = ms.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
-      if (!ms.includes(sel.model)) sel.model = ms[0] || "";
+      const all = allModels();
+      $("model-select").innerHTML = all.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+      if (!all.includes(sel.model)) sel.model = all[0] || "";
       $("model-select").value = sel.model;
+    }
+    function syncSelection(preferModel) {
+      // Kombination wählen, die tatsächlich Daten hat; Dropdowns bleiben immer vollständig.
+      if (currentRun()) return;
+      if (preferModel) {
+        const run = RUNS.find(r => r.model === sel.model);
+        if (run) { sel.version = run.version; return; }
+      }
+      const ms = modelsFor(sel.version);
+      if (!ms.includes(sel.model)) sel.model = ms[0] || (allModels()[0] || "");
     }
     function renderMatrix() {
       const run = currentRun();
@@ -220,10 +235,14 @@
       fillModels();
       $("version-select").addEventListener("change", e => {
         sel.version = e.target.value; sel.task = null;
-        fillModels(); renderMatrix(); renderDetail();
+        syncSelection(false);
+        $("model-select").value = sel.model;
+        renderMatrix(); renderDetail();
       });
       $("model-select").addEventListener("change", e => {
         sel.model = e.target.value; sel.task = null;
+        syncSelection(true);
+        $("version-select").value = sel.version;
         renderMatrix(); renderDetail();
       });
       renderMatrix();
