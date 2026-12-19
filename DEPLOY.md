@@ -8,5 +8,5 @@
 - **Titel-Check:** Seite enthält „Remarkable Agent Benchmark (RAB)“
 - **Site-Commit bei Verifikation:** `275b84587f9098a3c66c6c058813cc1d2c2e5d99`
 - **Dateien im Repo:** `index.html` (selbstständig, Daten eingebettet), `README.md`, `.nojekyll`, `DEPLOY.md`
-- **Privacy-Grep:** sauber (kein `/Users/`, kein `samuelfleig`, keine privaten Dateinamen aus den Study-Manifesten; nur Platzhalter `Datei XY.rmdoc`)
-- **Externe Ressourcen:** keine (kein `http://`, nur die beiden GitHub-Links)
+- **Privacy-Grep:** sauber (keine absoluten Benutzerpfade, kein Benutzername, keine privaten Dateinamen aus den Study-Manifesten; nur Platzhalter `Datei XY.rmdoc`)
+- **Externe Ressourcen:** keine (keine unsicheren HTTP-Ressourcen, nur die beiden HTTPS-GitHub-Links)
