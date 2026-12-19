@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remarkable Agent Benchmark (RAB)</title>
+  <meta name="description" content="Remarkable Agent Benchmark (RAB) — wie gut hilft ein Modell mit dem remarkable-atlas MCP einem Menschen? 50 Kern-Tasks, 500 skalierte Tasks, gestaffeltes Stufenmodell und historische v0–v5-Messreihe." />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --content: #f0f2f5;
+      --border: #d8dee6;
+      --fg: #18202c;
+      --muted: #556274;
+      --code: #3b4b61;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --pass-bg: #e7f6ec;
+      --pass-bd: #86cfa0;
+      --warn-bg: #fef5e0;
+      --warn-bd: #e7be62;
+      --fail-bg: #fdeaea;
+      --fail-bd: #e59a9a;
+      --na-bg: #eceff3;
+      --na-bd: #c3cbd6;
+      --ok-txt: #157347;
+      --err-txt: #b42318;
+      --accent-soft: #e8efff;
+      --accent-bd: #9db8f5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1318;
+        --card: #161b22;
+        --content: #1d242e;
+        --border: #2e3744;
+        --fg: #e6edf3;
+        --muted: #9aa7b8;
+        --code: #c2d1e5;
+        --primary: #4f8cff;
+        --primary-fg: #0b1017;
+        --pass-bg: #132c1e;
+        --pass-bd: #2e7d4f;
+        --warn-bg: #332711;
+        --warn-bd: #9f7520;
+        --fail-bg: #36191b;
+        --fail-bd: #9c3b41;
+        --na-bg: #1c222b;
+        --na-bd: #3a4554;
+        --ok-txt: #5ed18b;
+        --err-txt: #ff8b8b;
+        --accent-soft: #15233f;
+        --accent-bd: #2f4a80;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: grid; gap: 18px; }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    h2 { margin: 0 0 10px; font-size: 16px; letter-spacing: -0.01em; }
+    h3 { margin: 0 0 6px; font-size: 13px; }
+    p { margin: 6px 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; color: var(--code);
+    }
+    pre {
+      margin: 8px 0; padding: 12px 14px; overflow-x: auto;
+      background: var(--content); border: 1px solid var(--border); border-radius: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px; line-height: 1.55; color: var(--fg);
+    }
+    a { color: var(--primary); }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--muted); max-width: 820px; }
+    .nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .nav a {
+      text-decoration: none; font-size: 12px; font-weight: 600; color: var(--muted);
+      border: 1px solid var(--border); background: var(--card); border-radius: 999px; padding: 5px 10px;
+    }
+    .nav a:hover { color: var(--fg); border-color: var(--primary); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .kpi, .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-value { font-size: 19px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .tabs {
+      display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--card);
+    }
+    .mode-btn {
+      border: 0; border-radius: 6px; padding: 6px 11px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      background: transparent; color: var(--muted);
+    }
+    .mode-btn.active { background: var(--primary); color: var(--primary-fg); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 12px; color: var(--muted); }
+    .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid transparent; vertical-align: -2px; margin-right: 4px; }
+    .swatch-pass { background: var(--pass-bg); border-color: var(--pass-bd); }
+    .swatch-partial { background: var(--warn-bg); border-color: var(--warn-bd); }
+    .swatch-fail { background: var(--fail-bg); border-color: var(--fail-bd); }
+    .swatch-na { background: var(--na-bg); border-color: var(--na-bd); }
+    .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { text-align: center; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    th.left, td.left { text-align: left; }
+    th .sub { font-weight: 400; font-size: 11px; margin-top: 2px; white-space: normal; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--content); }
+    .matrix-table { min-width: 1120px; }
+    .cell-btn {
+      width: 100%; min-width: 108px; border: 1px solid transparent; border-radius: 8px; padding: 7px 6px;
+      font: inherit; cursor: pointer; text-align: center; color: var(--fg);
+      transition: transform 110ms ease, box-shadow 110ms ease;
+    }
+    .cell-btn:hover { transform: translateY(-1px); }
+    .cell-selected { box-shadow: 0 0 0 2px var(--primary); }
+    .score-pass { background: var(--pass-bg); border-color: var(--pass-bd); }
+    .score-partial { background: var(--warn-bg); border-color: var(--warn-bd); }
+    .score-fail { background: var(--fail-bg); border-color: var(--fail-bd); }
+    .score-na { background: var(--na-bg); border-color: var(--na-bd); }
+    .badge-score { display: inline-block; padding: 4px 8px; border-radius: 6px; border: 1px solid transparent; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--content); color: var(--muted);
+    }
+    .pill-simple { background: var(--pass-bg); border-color: var(--pass-bd); color: var(--ok-txt); }
+    .pill-hard { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--fg); }
+    .pill-ultra { background: var(--accent-soft); border-color: var(--accent-bd); color: var(--fg); }
+    .pill-live { background: var(--fail-bg); border-color: var(--fail-bd); color: var(--err-txt); }
+    .muted { color: var(--muted); }
+    .ok { color: var(--ok-txt); font-weight: 700; }
+    .err { color: var(--err-txt); font-weight: 700; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .detail-box { border-radius: 9px; border: 1px solid transparent; padding: 10px 12px; }
+    .detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border); font-weight: 600; }
+    .section { display: grid; gap: 10px; }
+    .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .section-head h2 { margin: 0; }
+    ul { margin: 6px 0; padding-left: 18px; color: var(--muted); display: grid; gap: 5px; font-size: 12px; }
+    ul strong { color: var(--fg); }
+    .note {
+      border-radius: 10px; border: 1px solid var(--border); background: var(--card);
+      padding: 10px 12px; font-size: 12px; color: var(--muted);
+    }
+    .note strong { color: var(--fg); }
+    .note-warn { border-color: var(--warn-bd); background: var(--warn-bg); color: var(--fg); }
+    .note-accent { border-color: var(--accent-bd); background: var(--accent-soft); color: var(--fg); }
+    /* Staircase / stage gates */
+    .stairs {
+      display: flex; align-items: flex-end; gap: 8px; padding: 6px 2px 0;
+      overflow-x: auto;
+    }
+    .step { flex: 1 1 0; min-width: 168px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; }
+    .step-num { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .step-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+      border-top: 4px solid var(--primary); box-shadow: 0 1px 0 var(--border);
+    }
+    .step-card h3 { font-size: 14px; margin: 0 0 2px; }
+    .step-seeds { font-size: 12px; color: var(--muted); }
+    .step-count { margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .st1 { border-top-color: #3a9b63; }
+    .st2 { border-top-color: #c9962b; }
+    .st3 { border-top-color: #5a7bd8; }
+    .st4 { border-top-color: #7a5bd8; }
+    .st5 { border-top-color: #c2565e; }
+    .gate-rule {
+      font-size: 11px; font-weight: 700; border-radius: 7px; padding: 5px 7px; text-align: center;
+      border: 1px solid var(--border); background: var(--content); color: var(--muted);
+    }
+    .gate-open { border-color: var(--pass-bd); background: var(--pass-bg); color: var(--ok-txt); }
+    .gate-stop { border-color: var(--fail-bd); background: var(--fail-bg); color: var(--err-txt); }
+    .dots { display: inline-flex; gap: 3px; vertical-align: middle; margin: 0 4px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-pass { background: var(--ok-txt); }
+    .dot-fail { background: var(--err-txt); }
+    /* Task catalog */
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="search"] {
+      font: inherit; font-size: 12px; padding: 7px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--fg); min-width: 220px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font: inherit; font-size: 11px; cursor: pointer; border-radius: 999px; padding: 3px 9px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+    }
+    .chip:hover { color: var(--fg); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 600; }
+    .task-table { min-width: 980px; }
+    .task-table td { vertical-align: top; }
+    .task-id { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .task-prompt { font-size: 12px; color: var(--fg); }
+    .task-meta { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    /* Bars */
+    .bar-row { display: grid; grid-template-columns: 90px 1fr 70px; align-items: center; gap: 8px; font-size: 12px; margin: 6px 0; }
+    .bar-track { height: 12px; border-radius: 999px; background: var(--content); border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--primary); }
+    .bar-fill.b-simple { background: #3a9b63; }
+    .bar-fill.b-hard { background: #c9962b; }
+    .bar-fill.b-ultra { background: #5a7bd8; }
+    .bar-fill.b-live { background: #c2565e; }
+    .bar-val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .kv { display: grid; grid-template-columns: minmax(130px, 1fr) auto; gap: 4px 12px; font-size: 12px; }
+    .kv .k { color: var(--muted); }
+    .kv .v { font-variant-numeric: tabular-nums; text-align: right; }
+    .footer-note { font-size: 12px; color: var(--muted); }
+    .footer-note a { color: var(--primary); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .stage-gate-visual { display: grid; gap: 8px; }
+    .gate-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+    .gate-arrow { font-weight: 700; color: var(--muted); }
+    @media (max-width: 720px) {
+      body { padding: 12px; }
+      h1 { font-size: 21px; }
+      .stairs { flex-direction: column; align-items: stretch; }
+      .step { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header" id="top">
+      <div>
+        <h1>Remarkable Agent Benchmark (RAB)</h1>
+        <p class="subtitle">
+          Wie gut hilft ein Modell mit dem <strong>remarkable-atlas MCP</strong> einem Menschen?
+          RAB misst echte reMarkable-Arbeit in fünf gestaffelten Stufen — vom Lesen einer Korpusseite
+          bis zur Live-Interaktion am Gerät — mit objektiven Grading-Typen, Ground Truth aus echten Quellen
+          und getrennten Hard-Gate-, Ehrlichkeits- und Kostenmetriken.
+        </p>
+      </div>
+      <nav class="nav" aria-label="Abschnitte">
+        <a href="#stufen">Stufenmodell</a>
+        <a href="#katalog">Task-Katalog</a>
+        <a href="#skalierung">10×-Skalierung</a>
+        <a href="#metriken">Metriken</a>
+        <a href="#ergebnisse">Ergebnisse v0–v5</a>
+        <a href="#harness">Hermes-Harness</a>
+        <a href="#daten">Daten &amp; Privacy</a>
+      </nav>
+    </header>
+
+    <section class="kpis" aria-label="Kennzahlen">
+      <div class="kpi">
+        <div class="kpi-label">Kern-Tasks</div>
+        <div class="kpi-value">50</div>
+        <div class="kpi-sub">10 Simple · 10 Hard · 20 Ultra · 10 Live</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Skaliert (10×)</div>
+        <div class="kpi-value">500</div>
+        <div class="kpi-sub">50 Seeds × 10 Varianten</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Stufen mit hartem Gate</div>
+        <div class="kpi-value">4</div>
+        <div class="kpi-sub">Simple → Hard → Ultra → Live · 10/10 PASS nötig</div>
+      </div>
+      <div class="kpi">
