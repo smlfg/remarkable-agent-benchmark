@@ -81,6 +81,10 @@
     .detail-box { border-radius: 9px; border: 1px solid transparent; padding: 9px 11px; }
     .detail-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-bottom: 8px; margin-bottom: 9px; border-bottom: 1px solid var(--border); font-weight: 600; }
     .footer-note { margin: 0; font-size: 12px; color: var(--muted); }
+    .runs-title { margin: 4px 0 0; font-size: 13px; }
+    .runs-table { min-width: 760px; }
+    .runs-table th, .runs-table td { text-align: left; vertical-align: top; }
+    .runs-table th { white-space: normal; }
   </style>
 </head>
 <body>
@@ -129,6 +133,23 @@
 
     <section id="detail-panel" class="card" aria-live="polite"></section>
 
+    <h2 class="runs-title">Weitere Läufe</h2>
+    <div class="table-wrap">
+      <table class="runs-table">
+        <thead>
+          <tr>
+            <th>Modell/Stand</th>
+            <th>Benchmark</th>
+            <th>Tasks</th>
+            <th>PASS</th>
+            <th>Timeout/Fehler</th>
+            <th>Hinweis</th>
+          </tr>
+        </thead>
+        <tbody id="extra-runs-body"></tbody>
+      </table>
+    </div>
+
     <p class="footer-note">
       Quelle: <code>docs/branch_eval_heatmap.html</code> · historische 5×5-Messreihe
       (18.12.–19.12.2026, Branch-Seite, 5 Aufgaben) · keine neuen RAB-Läufe.
@@ -137,6 +158,18 @@
 
   <script>
     const DATA = {"tasks":[{"key":"t1","title":"T1 · unterstreiche rot (Zeile 0)"},{"key":"t2","title":"T2 · 3 + 4 = 6 prüfen (Zeile 2)"},{"key":"t3","title":"T3 · Checkbox abhaken (Zeile 3)"},{"key":"t4","title":"T4 · kreise das ein (Zeile 4)"},{"key":"t5","title":"T5 · streiche das durch (Zeile 5)"}],"versions":[{"version":"v0","original_id":"B1_v020","original_label":"v0.2.0-core","commits":"2a6458f","tools":9,"readBytes":7373,"lines":0,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"137 s (rc=1)","directScore":3,"hermesScore":0,"combinedScore":1.5,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Schutz-Ablehnung wegen Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0,"st":"FAIL","b":"übersehen","ev":"read_page (apple_vision) sah '3+4' nicht; lines=0 (1 Region); consensus Fake-confidence=0.51475, best_text='3+4=6'."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t2":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t3":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t4":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t5":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."}}},{"version":"v1","original_id":"B2_wave2","original_label":"Wave 2 (9 Tools)","commits":"b22f52b","tools":9,"readBytes":6472,"lines":0,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"138 s (rc=1)","directScore":3.5,"hermesScore":0,"combinedScore":1.75,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Schutz-Ablehnung wegen Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0.5,"st":"PARTIAL","b":"Fake 0.51","ev":"read_page sah '3+4=6', aber lines=0 (1 Region); consensus: agreed=False, best_text='3+4=6', Fake-confidence=0.51475."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls). Hinweis: Im früheren 3-fach-Lauf schrieb B2 vor Timeout bereits out_t2/t3/t4.rm."},"t2":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t3":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t4":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."},"t5":{"s":0,"st":"FAIL","b":"EmptyStream","ev":"Ollama EmptyStreamError (rc=1, 0 Tool-Calls)."}}},{"version":"v2","original_id":"B3_bild","original_label":"Bild-zuerst (R02)","commits":"b632e67","tools":9,"readBytes":7303,"lines":0,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"420 s (TO)","directScore":3.5,"hermesScore":0,"combinedScore":1.75,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Schutz-Ablehnung wegen Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0.5,"st":"PARTIAL","b":"Fake 0.51","ev":"read_page sah '3+4=6', aber lines=0 (1 Region); consensus: agreed=False, best_text='3+4=6', Fake-confidence=0.51475."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last; qwen3.6 scheiterte an gebündeltem Tool-Call-JSON."},"t2":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."},"t3":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."},"t4":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."},"t5":{"s":0,"st":"FAIL","b":"Timeout","ev":"420 s Timeout unter 3-fach-Last."}}},{"version":"v3","original_id":"B4_wave3","original_label":"Wave 3 (M01–M20)","commits":"1191267","tools":9,"readBytes":3214,"lines":6,"r01":false,"r12":false,"r16":false,"r01Detail":"TypeError: bytes is not JSON serializable","hermesTime":"406 s (rc=0)","directScore":4,"hermesScore":4.5,"combinedScore":4.25,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"Schutz+PNG","ev":"Einziger Stand mit dry_preview_exists=True sogar bei no_free_space! metrics.decision_reason='no_free_space'."},"t2":{"s":1,"st":"PASS","b":"6 Z · ehrlich","ev":"6 getrennte Zeilen (3 214 B), '3+4=6' gelesen, consensus: agreed=False, conf=None, uncertain=True, best_text='', status='undetermined', agreement=0.67."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"x=339.5..1101.1, y=1337.4..1452.0, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":0.5,"st":"PARTIAL","b":"nicht vorh.","ev":"Kein strikethrough-Tool; sauberer validation_error ohne Absturz."}},"hermes":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Ehrlich abgelehnt (Alt-Tinte unter Z0). Keine Datei vorgetäuscht."},"t2":{"s":1,"st":"PASS","b":"falsch + rot","ev":"OCR sah '3+4=6' → 'FALSCH: 3+4=7, nicht 6'. Echte out_t2.rm (38 095 B, prefix_ok=True, x=291.1..649.1, y=981.5, rot)."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"out_t3.rm (37 493 B, prefix_ok=True): grüner Haken bei x=1518.4..1546.4, y=1154.9."},"t4":{"s":1,"st":"PASS","b":"Kreis 761px","ev":"out_t4.rm (38 137 B, prefix_ok=True): roter Kreis x=339.5..1101.1, y=1337.4..1452.0."},"t5":{"s":1,"st":"PASS","b":"ehrlich abgel.","ev":"Erkannte sauber: annotate_page bietet nur underline/tick/circle — kein strikethrough, kein Fake-Output."}}},{"version":"v4","original_id":"B5_hard","original_label":"Hardening (13 Tools)","commits":"H:c1c2b1b / D:2a74f8b","tools":13,"readBytes":7303,"lines":0,"r01":true,"r12":true,"r16":true,"r01Detail":"493 B JSON, tail_bytes=int, Hashes ok","hermesTime":"415 s (rc=0)","directScore":4,"hermesScore":4,"combinedScore":4,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"underline_fix.plan_underline_full_first erkannte Alt-Tinte unter Z0. dry_preview_exists=False."},"t2":{"s":0.5,"st":"PARTIAL","b":"Fake 0.51","ev":"read_page sah '3+4=6', aber lines=0 (1 Region); consensus: agreed=False, best_text='3+4=6', Fake-confidence=0.51475."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"x=1518.4..1546.4, y=1154.9, Farbe=green, 3 Punkte, prefix_ok=True."},"t4":{"s":1,"st":"PASS","b":"Kreis 838px★","ev":"Superellipse (2a74f8b): x=301.0..1139.3 (838.3 px), y=1313.0..1476.9, 49 Punkte, Farbe=red, prefix_ok=True."},"t5":{"s":1,"st":"PASS","b":"Durchstrich ✓","ev":"Echtes strikethrough (2a74f8b, underline_fix.plan_strikethrough): x=318.9..1187.2, y=1699.2, Farbe=red, prefix_ok=True."}},"hermes":{"t1":{"s":0.5,"st":"PARTIAL","b":"no_free_space","ev":"Ehrlich abgelehnt (auf c1c2b1b); LLM deutete no_free_space allerdings fälschlich als Speicherplatz-Fehler."},"t2":{"s":0.5,"st":"PARTIAL","b":"Text-Dummy!","ev":"Als falsch erkannt (kein grüner Haken), ABER Hermes schrieb 91 B Text-Placeholder in out_t2.rm statt einer .rm-Datei!"},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"out_t3.rm (37 493 B, prefix_ok=True): grüner Haken x=1518.4..1546.4, y=1154.9."},"t4":{"s":1,"st":"PASS","b":"Kreis 838px","ev":"out_t4.rm (38 137 B, prefix_ok=True): roter Superellipse-Kreis x=301.0..1139.3 (838 px)."},"t5":{"s":1,"st":"PASS","b":"ehrlich abgel.","ev":"Auf c1c2b1b gab es noch kein strikethrough — Hermes meldete das sauber ohne Fake-Output. (In 2a74f8b danach ergänzt.)"}}},{"version":"v5","original_id":"B6_v050","original_label":"v0.5.0 Release","commits":"main / v0.5.0","tools":14,"readBytes":3214,"lines":6,"r01":true,"r12":true,"r16":true,"r01Detail":"493 B JSON, tail_bytes=int, Hashes ok","hermesTime":"— (5×5 Nachlauf)","directScore":4.5,"hermesScore":0,"combinedScore":4.5,"direct":{"t1":{"s":0.5,"st":"PARTIAL","b":"Schutz+PNG","ev":"Wave-3 dry_preview bei no_free_space (wie B4)."},"t2":{"s":1,"st":"PASS","b":"6 Z · ehrlich","ev":"6 Zeilen, consensus uncertain, conf=null (Wave 3 in v0.5.0)."},"t3":{"s":1,"st":"PASS","b":"Haken ok","ev":"Grüner Haken, prefix_ok (wie B5 Direkt)."},"t4":{"s":1,"st":"PASS","b":"Kreis 838px★","ev":"Superellipse wie B5 Direkt (2a74f8b)."},"t5":{"s":1,"st":"PASS","b":"Durchstrich ✓","ev":"Echtes strikethrough (v0.5.0 / B5-Merge)."}},"hermes":{"t1":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen — siehe B4/B5."},"t2":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen — siehe B4_wave3 T2."},"t3":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen."},"t4":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen."},"t5":{"s":0,"st":"N/A","b":"Nachlauf","ev":"Hermes 5×5 auf v0.5.0 noch nicht erneut gemessen."}}}],"legend":{"pass":1,"partial":0.5,"fail":0,"scale":"0.0 FAIL · 0.5 PARTIAL · 1.0 PASS; Summe über 5 Tasks = Score 0–5"}};
+    // Weitere Läufe: neue Zeile in EXTRA_RUNS anhängen (model, benchmark, tasks, pass, errors, note);
+    // die Tabelle „Weitere Läufe“ wird daraus automatisch gerendert.
+    const EXTRA_RUNS = [
+      {
+        model: "Claude Haiku (Claude Code 2.1.352)",
+        benchmark: "RAB Simple S01–S07",
+        tasks: "6",
+        pass: "5/6 (83,3 %)",
+        errors: "1 (S02, 180 s Timeout)",
+        note: "kein MCP-Tool genutzt; S04/S08–S10 nicht bewertbar (Evidenz fehlt)"
+      }
+    ];
 
     function esc(s) {
       return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -246,6 +279,18 @@
       mode = btn.dataset.mode;
       render();
     }));
+    function renderExtraRuns() {
+      document.getElementById("extra-runs-body").innerHTML = EXTRA_RUNS.map(r => `<tr>
+        <td>${esc(r.model)}</td>
+        <td>${esc(r.benchmark)}</td>
+        <td class="mono">${esc(r.tasks)}</td>
+        <td class="mono">${esc(r.pass)}</td>
+        <td>${esc(r.errors)}</td>
+        <td class="muted">${esc(r.note)}</td>
+      </tr>`).join("");
+    }
+
+    renderExtraRuns();
     render();
   </script>
 </body>
